@@ -833,3 +833,499 @@
   .rv-line-grow, .rv-sheen::after { animation: none !important; }
   .rv-sheen { display: none !important; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   PEDIATRIC JOURNEY — 70-second 3D case film (home page)
+   Layered CSS 3D scene over generated transparent SVG artwork.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.pj-section {
+  background-image:
+    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(21, 101, 216, 0.20), transparent 68%),
+    radial-gradient(ellipse 55% 45% at 92% 105%, rgba(24, 181, 90, 0.10), transparent 70%),
+    linear-gradient(180deg, #050d1a 0%, #061120 55%, #040c18 100%);
+}
+
+/* ── Stage ─────────────────────────────────────────────────────────── */
+.pj-stage {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  perspective: 1400px;
+  background: radial-gradient(ellipse 70% 62% at 50% 46%, #0c2743 0%, #071426 58%, #040b16 100%);
+  touch-action: pan-y;
+}
+
+@media (max-width: 640px) {
+  .pj-stage { aspect-ratio: 1 / 1.06; }
+}
+
+.pj-stage-grid {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-position: 50% 100%;
+  background-size: 125% auto;
+  opacity: 0.45;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, rgba(0,0,0,0.6) 75%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 30%, rgba(0,0,0,0.6) 75%, transparent 100%);
+  pointer-events: none;
+}
+
+.pj-aurora {
+  position: absolute;
+  inset: -15%;
+  background:
+    radial-gradient(ellipse 42% 38% at 50% 44%, rgba(24, 184, 230, 0.18), transparent 70%),
+    radial-gradient(ellipse 30% 28% at 66% 72%, rgba(24, 181, 90, 0.12), transparent 72%),
+    radial-gradient(ellipse 34% 30% at 30% 62%, rgba(21, 101, 216, 0.18), transparent 72%);
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+.pj-stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 92px;
+  background: linear-gradient(0deg, rgba(4, 11, 22, 0.88), transparent);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ── 3D scene ──────────────────────────────────────────────────────── */
+.pj-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(var(--spin, 0deg) + var(--tilt-y, 0deg))) scale(var(--zoom, 1));
+  transition: transform 0.22s linear;
+  will-change: transform;
+}
+
+.pj-heart-stack {
+  position: relative;
+  height: 86%;
+  aspect-ratio: 600 / 700;
+  transform-style: preserve-3d;
+  animation: pjHeartFloat 9s ease-in-out infinite;
+}
+
+.pj-heart-main,
+.pj-heart-wire {
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* NOTE: no filter here — a filter creates a composited layer that paints
+   above the overlay SVG and hides the defect/device markers. Depth comes from
+   the layered wireframe, orbit rings and the surrounding aurora instead. */
+.pj-heart-main {
+  transform: translateZ(0);
+}
+
+.pj-heart-wire {
+  transform: translateZ(-90px) scale(1.07);
+  opacity: 0.42;
+  filter: drop-shadow(0 0 18px rgba(24, 184, 230, 0.55));
+}
+
+.pj-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(28px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+@keyframes pjHeartFloat {
+  0%, 100% { transform: translate3d(0, 7px, 0); }
+  50%      { transform: translate3d(0, -9px, 0); }
+}
+
+/* orbit rings */
+.pj-ring {
+  position: absolute;
+  width: min(86%, 620px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(24, 184, 230, 0.2);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.pj-ring-a {
+  animation: pjOrbitA 28s linear infinite;
+  box-shadow: inset 0 0 60px rgba(24, 184, 230, 0.07);
+}
+.pj-ring-b {
+  width: min(64%, 460px);
+  border-color: rgba(24, 181, 90, 0.16);
+  animation: pjOrbitB 36s linear infinite reverse;
+}
+.pj-ring-c {
+  width: min(48%, 350px);
+  border-color: rgba(143, 243, 255, 0.12);
+  border-style: dashed;
+  animation: pjOrbitC 22s linear infinite;
+}
+
+@keyframes pjOrbitA {
+  from { transform: rotateX(74deg) rotateZ(0deg); }
+  to   { transform: rotateX(74deg) rotateZ(360deg); }
+}
+@keyframes pjOrbitB {
+  from { transform: rotateX(62deg) rotateY(20deg) rotateZ(0deg); }
+  to   { transform: rotateX(62deg) rotateY(20deg) rotateZ(360deg); }
+}
+@keyframes pjOrbitC {
+  from { transform: rotateX(80deg) rotateY(-14deg) rotateZ(0deg); }
+  to   { transform: rotateX(80deg) rotateY(-14deg) rotateZ(360deg); }
+}
+
+/* drifting particles */
+.pj-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.pj-particles span {
+  position: absolute;
+  border-radius: 50%;
+  background: #8ff3ff;
+  box-shadow: 0 0 7px rgba(143, 243, 255, 0.85);
+  animation-name: pjDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes pjDrift {
+  0%   { transform: translate3d(0, 10px, 0) scale(0.7); opacity: 0; }
+  22%  { opacity: 0.75; }
+  78%  { opacity: 0.45; }
+  100% { transform: translate3d(-14px, -40px, 0) scale(1.05); opacity: 0; }
+}
+
+/* ── SVG overlay animation ─────────────────────────────────────────── */
+.pj-echo-sweep {
+  transform-box: view-box;
+  transform-origin: 300px 158px;
+  animation: pjSweep 3.8s ease-in-out infinite;
+}
+@keyframes pjSweep {
+  0%, 100% { transform: rotate(-27deg); }
+  50%      { transform: rotate(27deg); }
+}
+
+.pj-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pjPulseRing 2.6s ease-out infinite;
+}
+@keyframes pjPulseRing {
+  0%   { transform: scale(0.78); opacity: 0.95; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+.pj-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pjSpin 9s linear infinite;
+}
+@keyframes pjSpin {
+  to { transform: rotate(360deg); }
+}
+
+.pj-flow {
+  animation: pjFlow 2.4s linear infinite;
+}
+@keyframes pjFlow {
+  to { stroke-dashoffset: -36; }
+}
+
+/* ── HUD ───────────────────────────────────────────────────────────── */
+.pj-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, rgba(4, 11, 22, 0.68), transparent);
+  pointer-events: none;
+}
+
+.pj-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7be7a4;
+  box-shadow: 0 0 8px rgba(123, 231, 164, 0.9);
+  animation: pjLive 2s ease-out infinite;
+  flex-shrink: 0;
+}
+@keyframes pjLive {
+  0%   { box-shadow: 0 0 0 0 rgba(123, 231, 164, 0.6), 0 0 8px rgba(123, 231, 164, 0.9); }
+  70%  { box-shadow: 0 0 0 7px rgba(123, 231, 164, 0), 0 0 8px rgba(123, 231, 164, 0.9); }
+  100% { box-shadow: 0 0 0 0 rgba(123, 231, 164, 0), 0 0 8px rgba(123, 231, 164, 0.9); }
+}
+
+.pj-vitals {
+  position: absolute;
+  top: 46px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 94px;
+  pointer-events: none;
+}
+.pj-vitals > div {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 8px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  background: rgba(4, 11, 22, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.pj-vital-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+.pj-vital-value {
+  margin-top: 1px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #eaf8ff;
+  font-variant-numeric: tabular-nums;
+}
+.pj-vital-value small {
+  margin-left: 2px;
+  font-size: 8px;
+  font-weight: 600;
+  opacity: 0.5;
+}
+.pj-vital-value--text {
+  font-size: 12px;
+  padding-top: 3px;
+  color: #9df4ff;
+}
+
+@media (max-width: 640px) {
+  .pj-vitals {
+    top: 40px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    flex-direction: row;
+    gap: 4px;
+  }
+  .pj-vitals > div { flex: 1; min-width: 0; padding: 4px 6px 5px; }
+  .pj-vital-value { font-size: 13px; }
+  .pj-vital-value--text { font-size: 11px; }
+}
+
+/* scene callouts */
+.pj-callout {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid rgba(24, 184, 230, 0.28);
+  border-radius: 10px;
+  background: rgba(4, 19, 34, 0.74);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #dffaff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  pointer-events: none;
+}
+.pj-callout.is-on { opacity: 1; transform: translateY(0); }
+.pj-callout em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+.pj-callout-dot {
+  width: 5px;
+  height: 5px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #7fe7ff;
+  box-shadow: 0 0 8px #7fe7ff;
+  flex-shrink: 0;
+}
+.pj-callout-defect { left: 57%; top: 44%; border-color: rgba(255, 61, 104, 0.38); }
+.pj-callout-defect .pj-callout-dot { background: #ff6b85; box-shadow: 0 0 8px #ff3d68; }
+.pj-callout-device { left: 57%; top: 44%; }
+.pj-callout-seal { left: 57%; top: 44%; border-color: rgba(123, 231, 164, 0.4); }
+.pj-callout-seal .pj-callout-dot { background: #7be7a4; box-shadow: 0 0 8px #7be7a4; }
+
+@media (max-width: 900px) {
+  .pj-callout { display: none; }
+}
+
+.pj-caption {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.pj-timecode {
+  position: absolute;
+  right: 14px;
+  bottom: 13px;
+  z-index: 20;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.4);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.pj-ecg {
+  position: absolute;
+  left: 14px;
+  bottom: 47px;
+  z-index: 20;
+  width: 104px;
+  height: 16px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.pj-ecg-line { animation: pjEcg 3.6s linear infinite; }
+@keyframes pjEcg {
+  from { stroke-dashoffset: 420; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 640px) {
+  .pj-ecg { display: none; }
+}
+
+/* ── Controls ──────────────────────────────────────────────────────── */
+.pj-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #18b8e6, #1565d8);
+  box-shadow: 0 4px 18px rgba(24, 184, 230, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.pj-play:hover { transform: scale(1.06); box-shadow: 0 6px 24px rgba(24, 184, 230, 0.5); }
+.pj-play:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 2px; }
+
+.pj-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.pj-icon-btn:hover { color: #ffffff; border-color: rgba(143, 243, 255, 0.4); }
+.pj-icon-btn:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 2px; }
+
+.pj-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(
+    90deg,
+    #18b8e6 0%,
+    #7be7a4 var(--fill, 0%),
+    rgba(255, 255, 255, 0.12) var(--fill, 0%),
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  outline: none;
+}
+.pj-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(24, 184, 230, 0.35), 0 2px 8px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+.pj-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(24, 184, 230, 0.35), 0 2px 8px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+.pj-range:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 4px; }
+.pj-range:disabled { opacity: 0.5; cursor: default; }
+
+/* ── Motion preferences ────────────────────────────────────────────── */
+.pj-reduced .pj-heart-stack,
+.pj-reduced .pj-particles span,
+.pj-reduced .pj-ring,
+.pj-reduced .pj-ecg-line,
+.pj-reduced .pj-echo-sweep,
+.pj-reduced .pj-flow,
+.pj-reduced .pj-pulse-ring,
+.pj-reduced .pj-spin,
+.pj-reduced .pj-live-dot {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-heart-stack,
+  .pj-particles span,
+  .pj-ring,
+  .pj-ecg-line,
+  .pj-echo-sweep,
+  .pj-flow,
+  .pj-pulse-ring,
+  .pj-spin,
+  .pj-live-dot {
+    animation: none !important;
+  }
+}

@@ -52,6 +52,7 @@ import {
 } from 'lucide-react'
 import useScrollReveal, { type ScrollDirection } from '@/hooks/useScrollReveal'
 import Reveal from '@/components/ui/Reveal'
+import type { HomeContent } from '@/types/firestore'
 
 /* ── Content (editable copy) ──────────────────────────────────────── */
 interface SchemeDef {
@@ -433,9 +434,19 @@ function TricolorBand({ active }: { active: boolean }) {
 }
 
 /* ── Main section ─────────────────────────────────── */
-export default function GovernmentSchemesSection() {
+export default function GovernmentSchemesSection({ content }: { content?: HomeContent['govSchemes'] }) {
   // Signature effect: header unfolds from the top, then scheme cards flip in on Y.
   const { ref, visible, direction } = useVisible(0.05)
+  const heading = content ?? {
+    eyebrow: 'Support Our Cause',
+    titlePrefix: 'Cardiac care made',
+    titleHighlight: 'affordable',
+    titleSuffix: '.',
+    subtitle: 'We accept India’s major government and professional-body programs so that cost is never the reason you delay a heart check-up.',
+  }
+  const schemes = content?.items?.length
+    ? content.items.map((s, i) => ({ ...SCHEMES[i % SCHEMES.length], ...s }))
+    : SCHEMES
 
   return (
     <section ref={ref} className="pt-6 pb-4 md:pt-7 md:pb-5 bg-white relative overflow-hidden">
@@ -471,18 +482,18 @@ export default function GovernmentSchemesSection() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
           </span>
-            Support Our Cause
+            {heading.eyebrow}
         </div>
 
           <h2 className="text-2xl md:text-[1.85rem] lg:text-[2.1rem] font-extrabold text-navy leading-tight tracking-tight">
-            Cardiac care made{' '}
+            {heading.titlePrefix}{' '}
             <span
               className="bg-clip-text text-transparent"
               style={{ backgroundImage: 'var(--gradient-primary)' }}
             >
-              affordable
+              {heading.titleHighlight}
            </span>
-            .
+            {heading.titleSuffix ? (heading.titleSuffix === '.' ? '.' : ` ${heading.titleSuffix}`) : null}
         </h2>
 
           <div className="mt-1 mb-2 max-w-[22rem] mx-auto">
@@ -490,14 +501,13 @@ export default function GovernmentSchemesSection() {
         </div>
 
           <p className="text-text-secondary text-sm md:text-[15px] leading-relaxed">
-            We accept India&rsquo;s major government and professional-body programs so
-            that cost is never the reason you delay a heart check-up.
+            {heading.subtitle}
         </p>
       </Reveal>
 
         {/* ── Card grid: 4 schemes ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-          {SCHEMES.map((s, i) => (
+          {schemes.map((s, i) => (
             <SchemeCard key={s.id} s={s} index={i} active={visible} direction={direction} />
           ))}
       </div>

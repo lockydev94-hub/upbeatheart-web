@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 900" width="1520" height="900" fill="none">
+  <defs>
+    <radialGradient id="fade" cx="50%" cy="60%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="65%" stop-color="#ffffff" stop-opacity=".35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="m"><rect width="1520" height="900" fill="url(#fade)"/></mask>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#18B8E6" stop-opacity=".65"/>
+      <stop offset="100%" stop-color="#1565D8" stop-opacity=".18"/>
+    </linearGradient>
+  </defs>
+  <g mask="url(#m)" stroke="url(#gl)" stroke-width="1.2" opacity=".55">
+    <path d="M 760 220 L -400 900"/>
+    <path d="M 760 220 L -330 900"/>
+    <path d="M 760 220 L -260 900"/>
+    <path d="M 760 220 L -190 900"/>
+    <path d="M 760 220 L -120 900"/>
+    <path d="M 760 220 L -50 900"/>
+    <path d="M 760 220 L 20 900"/>
+    <path d="M 760 220 L 90 900"/>
+    <path d="M 760 220 L 160 900"/>
+    <path d="M 760 220 L 230 900"/>
+    <path d="M 760 220 L 300 900"/>
+    <path d="M 760 220 L 370 900"/>
+    <path d="M 760 220 L 440 900"/>
+    <path d="M 760 220 L 510 900"/>
+    <path d="M 760 220 L 580 900"/>
+    <path d="M 760 220 L 650 900"/>
+    <path d="M 760 220 L 720 900"/>
+    <path d="M 760 220 L 790 900"/>
+    <path d="M 760 220 L 860 900"/>
+    <path d="M 760 220 L 930 900"/>
+    <path d="M 760 220 L 1000 900"/>
+    <path d="M 760 220 L 1070 900"/>
+    <path d="M 760 220 L 1140 900"/>
+    <path d="M 760 220 L 1210 900"/>
+    <path d="M 760 220 L 1280 900"/>
+    <path d="M 760 220 L 1350 900"/>
+    <path d="M 760 220 L 1420 900"/>
+    <path d="M 760 220 L 1490 900"/>
+    <path d="M 760 220 L 1560 900"/>
+    <path d="M 760 220 L 1630 900"/>
+    <path d="M 760 220 L 1700 900"/>
+    <path d="M 760 220 L 1770 900"/>
+    <path d="M 760 220 L 1840 900"/>
+    <path d="M 760 220 L 1910 900"/>
+    <path d="M 760 220 L 1980 900"/>
+    <ellipse cx="760" cy="220" rx="180" ry="12"/>
+    <ellipse cx="760" cy="222.66464917147428" rx="287.1428571428571" ry="22.714285714285715"/>
+    <ellipse cx="760" cy="231.42360107582184" rx="394.2857142857143" ry="33.42857142857143"/>
+    <ellipse cx="760" cy="246.76669021857424" rx="501.4285714285714" ry="44.14285714285714"/>
+    <ellipse cx="760" cy="268.97404991866756" rx="608.5714285714286" ry="54.857142857142854"/>
+    <ellipse cx="760" cy="298.2486848374373" rx="715.7142857142858" ry="65.57142857142857"/>
+    <ellipse cx="760" cy="334.75131302479053" rx="822.8571428571428" ry="76.28571428571428"/>
+    <ellipse cx="760" cy="378.61560856125726" rx="930" ry="87"/>
+    <ellipse cx="760" cy="429.9563482230225" rx="1037.142857142857" ry="97.71428571428571"/>
+    <ellipse cx="760" cy="488.8743092062361" rx="1144.2857142857142" ry="108.42857142857143"/>
+    <ellipse cx="760" cy="555.459455548525" rx="1251.4285714285716" ry="119.14285714285714"/>
+    <ellipse cx="760" cy="629.7931330593788" rx="1358.5714285714284" ry="129.85714285714286"/>
+    <ellipse cx="760" cy="711.9496483646633" rx="1465.7142857142856" ry="140.57142857142856"/>
+    <ellipse cx="760" cy="801.997444394664" rx="1572.857142857143" ry="151.28571428571428"/>
+    <ellipse cx="760" cy="900" rx="1680" ry="162"/>
+  </g>
+</svg>

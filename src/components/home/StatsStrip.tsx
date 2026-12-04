@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Users, CalendarCheck, Heart, Handshake } from 'lucide-react'
 import useScrollReveal from '@/hooks/useScrollReveal'
 import Reveal from '@/components/ui/Reveal'
+import type { HomeContent } from '@/types/firestore'
 
 interface StatItem {
   icon: React.ElementType
@@ -73,9 +74,13 @@ function AnimatedCounter({ value, suffix, active, color }: { value: number; suff
   )
 }
 
-export default function StatsStrip() {
+export default function StatsStrip({ content }: { content?: HomeContent['stats'] }) {
   // Signature effect: cards pop in from the centre, counters re-run on every pass.
   const { ref, visible, direction, cycle } = useScrollReveal<HTMLElement>({ offset: 0.1 })
+  const items = content?.items?.length
+    ? content.items
+    : STATS.map(({ value, suffix, label, desc }) => ({ value, suffix, label, desc }))
+  const label = content?.label || 'Trusted by thousands across the region'
 
   return (
     <section ref={ref} className="relative overflow-hidden bg-bg py-8 md:py-10">
@@ -104,13 +109,15 @@ export default function StatsStrip() {
           direction={direction}
           className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-text-secondary mb-6"
         >
-          Trusted by thousands across the region
+          {label}
         </Reveal>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
-          {STATS.map(({ icon: Icon, value, suffix, label, desc, accent, iconColor, border }, i) => (
+          {items.map(({ value, suffix, label: itemLabel, desc }, i) => {
+            const { icon: Icon, accent, iconColor, border } = STATS[i % STATS.length]
+            return (
             <Reveal
-              key={label}
+              key={i}
               effect="pop-center"
               delay={i * 110}
               visible={visible}
@@ -136,7 +143,7 @@ export default function StatsStrip() {
                 </p>
 
                 {/* Label */}
-                <p className="text-[13px] font-bold text-navy mb-1">{label}</p>
+                <p className="text-[13px] font-bold text-navy mb-1">{itemLabel}</p>
 
                 {/* Divider */}
                 <div className={`w-8 h-[2px] rounded-full ${accent} mb-2`} />
@@ -145,7 +152,8 @@ export default function StatsStrip() {
                 <p className="text-[11px] text-text-secondary leading-snug">{desc}</p>
               </div>
             </Reveal>
-          ))}
+            )
+          })}
         </div>
       </div>
     </section>

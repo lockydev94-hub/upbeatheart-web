@@ -1,6 +1,6 @@
 'use client'
 
-import type { SiteSettings } from '@/types/firestore'
+import type { HeroSlide, HomeContent, SiteSettings } from '@/types/firestore'
 
 import useScrollProgress from '@/hooks/useScrollProgress'
 import DoctorPanel from './hero/DoctorPanel'
@@ -8,6 +8,8 @@ import FocusSlider from './hero/FocusSlider'
 
 interface HeroSectionProps {
   settings: SiteSettings
+  slides:   HeroSlide[]
+  speciality: HomeContent['hero']
 }
 
 /**
@@ -24,7 +26,7 @@ interface HeroSectionProps {
  * Scroll-linked motion is inherently reversible, so it plays in both
  * directions, and the hook reports a flat 0 under prefers-reduced-motion.
  */
-export default function HeroSection({ settings }: HeroSectionProps) {
+export default function HeroSection({ settings, slides, speciality }: HeroSectionProps) {
   const { ref, progress } = useScrollProgress<HTMLElement>()
 
   // The hero already fills the first screen, so raw progress sits at roughly
@@ -216,7 +218,7 @@ export default function HeroSection({ settings }: HeroSectionProps) {
         <div className="hero-grid grid grid-cols-1 lg:grid-cols-[1.02fr_0.98fr] gap-10 lg:gap-14 items-center pt-8 pb-10 lg:pt-10 lg:pb-12">
           <DoctorPanel settings={settings} />
           <div className="w-full max-w-[560px] mx-auto lg:mx-0 lg:ml-auto">
-            <FocusSlider />
+            <FocusSlider slides={slides} speciality={speciality} />
           </div>
         </div>
       </div>

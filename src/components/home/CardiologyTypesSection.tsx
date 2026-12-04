@@ -47,6 +47,7 @@ import {
 } from 'lucide-react'
 import useScrollReveal, { type ScrollDirection } from '@/hooks/useScrollReveal'
 import Reveal from '@/components/ui/Reveal'
+import type { HomeContent } from '@/types/firestore'
 
 /* ── Content (editable copy — change here, no props needed) ──────────────── */
 interface TypeDef {
@@ -642,9 +643,19 @@ function TalkStrip({ active }: { active: boolean }) {
 }
 
 /* ── Main section ───────────────────────────────────────────────── */
-export default function CardiologyTypesSection() {
+export default function CardiologyTypesSection({ content }: { content?: HomeContent['cardiologyTypes'] }) {
   // Signature effect: cards settle out of a 3D tilt, header eases down to size.
   const { ref, visible, direction } = useVisible(0.05)
+  const heading = content ?? {
+    eyebrow: 'The Six Pillars of Cardiac Care',
+    titlePrefix: 'Types of',
+    titleHighlight: 'Cardiology',
+    titleSuffix: '',
+    subtitle: 'Heart medicine is a deep field. Each branch trains for a different problem — here is every specialty you might meet, in plain language.',
+  }
+  const types = content?.items?.length
+    ? content.items.map((t, i) => ({ ...TYPES[i % TYPES.length], ...t }))
+    : TYPES
 
   return (
     <section ref={ref} className="py-10 md:py-12 bg-bg relative overflow-hidden">
@@ -677,17 +688,18 @@ export default function CardiologyTypesSection() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
            </span>
-            The Six Pillars of Cardiac Care
+            {heading.eyebrow}
          </div>
 
           <h2 className="text-2xl md:text-4xl lg:text-[2.6rem] font-extrabold text-navy leading-tight tracking-tight">
-            Types of{' '}
+            {heading.titlePrefix}{' '}
             <span
               className="bg-clip-text text-transparent"
               style={{ backgroundImage: 'var(--gradient-primary)' }}
             >
-              Cardiology
+              {heading.titleHighlight}
            </span>
+            {heading.titleSuffix ? ` ${heading.titleSuffix}` : null}
          </h2>
 
           <div className="my-4 max-w-md mx-auto">
@@ -695,14 +707,13 @@ export default function CardiologyTypesSection() {
          </div>
 
           <p className="text-text-secondary text-base md:text-lg leading-relaxed">
-            Heart medicine is a deep field. Each branch trains for a different problem — here is
-            every specialty you might meet, in plain language.
+            {heading.subtitle}
          </p>
        </Reveal>
 
         {/* ── Card grid ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-          {TYPES.map((t, i) => (
+          {types.map((t, i) => (
             <TypeCard key={t.id} t={t} index={i} active={visible} direction={direction} />
           ))}
        </div>

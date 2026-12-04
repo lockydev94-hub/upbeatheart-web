@@ -10,7 +10,12 @@ import type { SiteSettings, ClinicHour } from '@/types/firestore'
 import useScrollReveal from '@/hooks/useScrollReveal'
 import Reveal from '@/components/ui/Reveal'
 
-interface Props { settings: SiteSettings }
+import type { HomeContent } from '@/types/firestore'
+
+interface Props {
+  settings: SiteSettings
+  content?: HomeContent['appointment']
+}
 
 const DAYS_SHORT: Record<string, string> = {
   Monday: 'Mon', Tuesday: 'Tue', Wednesday: 'Wed', Thursday: 'Thu',
@@ -126,7 +131,12 @@ function TrustCard({
   )
 }
 
-export default function AppointmentCTA({ settings }: Props) {
+export default function AppointmentCTA({ settings, content }: Props) {
+  const heading = content ?? {
+    titlePrefix: 'Your Heart Deserves',
+    titleHighlight: 'Expert Care',
+    subtitle: "Book your consultation in minutes — no registration required. We'll confirm your slot within 2 hours.",
+  }
   // Signature effect: the whole block fades up out of shadow and colour —
   // a spotlight coming on. Replays on every pass, both directions.
   const { ref: sectionRef, visible, direction } = useScrollReveal<HTMLElement>({ offset: 0.08 })
@@ -202,7 +212,7 @@ export default function AppointmentCTA({ settings }: Props) {
           className="text-center mb-3"
         >
           <h2 className="text-3xl md:text-[2.6rem] font-extrabold text-[#143B7D] leading-tight tracking-tight">
-            Your Heart Deserves
+            {heading.titlePrefix}
             <span
               className="relative inline-block ml-3 cursor-pointer select-none"
               onMouseEnter={triggerBeat}
@@ -217,7 +227,7 @@ export default function AppointmentCTA({ settings }: Props) {
                     : 'transform 0.35s cubic-bezier(0.34,1.56,0.64,1)',
                 }}
               >
-                Expert Care
+                {heading.titleHighlight}
               </span>
             </span>
           </h2>
@@ -244,7 +254,7 @@ export default function AppointmentCTA({ settings }: Props) {
         >
           <p className="text-[#6B7280] text-sm md:text-[15px] max-w-xl mx-auto leading-relaxed">
             {isOpen
-              ? "Book your consultation in minutes  -- no registration required. We'll confirm your slot within 2 hours."
+              ? heading.subtitle
               : (settings.appointmentNote || 'Online booking is temporarily unavailable. Please call us directly.')}
           </p>
         </Reveal>

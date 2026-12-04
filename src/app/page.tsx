@@ -5,11 +5,13 @@ import { getPublishedReviews }   from '@/lib/firestore/reviews'
 import { getPublishedGallery }   from '@/lib/firestore/gallery'
 import { getPublishedBlogs }     from '@/lib/firestore/blogs'
 import { getApprovedNGOs }       from '@/lib/firestore/ngos'
+import { getHeroSlides }         from '@/lib/firestore/heroSlides'
 import { homePageGraph, buildMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 
 import HeroSection             from '@/components/home/HeroSection'
 import StatsStrip              from '@/components/home/StatsStrip'
+import PediatricJourneySection from '@/components/home/PediatricJourneySection'
 import GovernmentSchemesSection from '@/components/home/GovernmentSchemesSection'
 import VideoSection            from '@/components/home/VideoSection'
 import DiseasesSection         from '@/components/home/DiseasesSection'
@@ -50,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [settings, diseases, campaigns, reviews, gallery, blogs, ngos] = await Promise.all([
+  const [settings, diseases, campaigns, reviews, gallery, blogs, ngos, heroSlides] = await Promise.all([
     getSiteSettings(),
     getPublishedDiseases(20),
     getPublishedCampaigns(3),
@@ -58,9 +60,11 @@ export default async function HomePage() {
     getPublishedGallery(),
     getPublishedBlogs(3),
     getApprovedNGOs(),
+    getHeroSlides(),
   ])
 
-  const s = settings.homeSections
+  const s  = settings.homeSections
+  const hc = settings.homeContent
 
   // Rich @graph structured data for home page
   const graph = homePageGraph(settings)
@@ -75,13 +79,18 @@ export default async function HomePage() {
 
       <main>
         {/* 1. Hero — always visible */}
-        <HeroSection settings={settings} />
+        <HeroSection settings={settings} slides={heroSlides} speciality={hc.hero} />
 
         {/* 2. Stats strip */}
-        {s.stats           && <StatsStrip />}
+        {s.stats           && <StatsStrip content={hc.stats} />}
+
+        {/* 2a. Paediatric & congenital cardiology — 70s 3D treatment film */}
+        {s.pediatricJourney && (
+          <PediatricJourneySection doctorName={settings.doctorName} content={hc.pediatricJourney} />
+        )}
 
         {/* 2b. Government schemes — Ayushman / CSI / RBSK / CGHS */}
-        {s.govSchemes      && <GovernmentSchemesSection />}
+        {s.govSchemes      && <GovernmentSchemesSection content={hc.govSchemes} />}
 
         {/* 3. Patient Education video */}
         {s.video           && <VideoSection settings={settings} />}
@@ -90,10 +99,10 @@ export default async function HomePage() {
         {s.diseases        && <DiseasesSection diseases={diseases} />}
 
         {/* 4b. CHD myths section */}
-        {s.myths           && <MythsSection />}
+        {s.myths           && <MythsSection content={hc.myths} />}
 
         {/* 4c. Types of Cardiology — six specialty cards */}
-        {s.cardiologyTypes && <CardiologyTypesSection />}
+        {s.cardiologyTypes && <CardiologyTypesSection content={hc.cardiologyTypes} />}
 
         {/* 5. Active patient assistance campaigns */}
         {s.campaigns       && <CampaignHighlight campaigns={campaigns} />}
@@ -114,7 +123,7 @@ export default async function HomePage() {
         {s.donate          && <DonateSection settings={settings} />}
 
         {/* 11. Book appointment CTA */}
-        {s.appointment     && <AppointmentCTA settings={settings} />}
+        {s.appointment     && <AppointmentCTA settings={settings} content={hc.appointment} />}
       </main>
     </>
   )

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import useScrollReveal from '@/hooks/useScrollReveal'
 import Reveal from '@/components/ui/Reveal'
+import type { HomeContent } from '@/types/firestore'
 
 // ── Content (editable copy) ───────────────────────────────────────────────────
 const MYTHS = [
@@ -82,7 +83,7 @@ function ECGLine({ active, color = '#18B8E6' }: { active: boolean; color?: strin
 
 // ── Myth card ──────────────────────────────────────────────────────────────
 function MythCard({ myth, index, active }: {
-  myth: typeof MYTHS[number]
+  myth: { icon: React.ElementType; title: string; body: string }
   index: number
   active: boolean
 }) {
@@ -249,9 +250,19 @@ function ImportantMessage({ active }: { active: boolean }) {
 }
 
 // ── Main section ───────────────────────────────────────────────────────────
-export default function MythsSection() {
+export default function MythsSection({ content }: { content?: HomeContent['myths'] }) {
   // Signature effect: the header blur-rises into focus, then cards spring up.
   const { ref, visible, direction } = useScrollReveal<HTMLElement>({ offset: 0.08 })
+  const heading = content ?? {
+    eyebrow: 'Debunking Heart Myths',
+    titlePrefix: 'Myths',
+    titleHighlight: 'About Congenital Heart',
+    titleSuffix: 'Disease',
+    subtitle: 'Believing a myth can be as dangerous as the disease itself. Here are the most common ones — so you can tell fact from fiction.',
+  }
+  const myths = content?.items?.length
+    ? content.items.map((m, i) => ({ ...m, icon: MYTHS[i % MYTHS.length].icon }))
+    : MYTHS
 
   return (
     <section ref={ref} className="py-10 md:py-12 bg-white relative overflow-hidden">
@@ -283,29 +294,30 @@ export default function MythsSection() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
             </span>
-            Debunking Heart Myths
+            {heading.eyebrow}
           </div>
 
           <h2 className="text-2xl md:text-4xl lg:text-[2.6rem] font-extrabold text-navy leading-tight tracking-tight">
-            Myths{' '}
+            {heading.titlePrefix}{' '}
             <span
               className="bg-clip-text text-transparent"
               style={{ backgroundImage: 'var(--gradient-primary)' }}
             >
-              About Congenital Heart
+              {heading.titleHighlight}
             </span>
-            {' '}Disease
+            {heading.titleSuffix
+              ? heading.titleSuffix === '.' ? '.' : ` ${heading.titleSuffix}`
+              : null}
           </h2>
 
           <p className="text-text-secondary text-base md:text-lg leading-relaxed mt-4">
-            Believing a myth can be as dangerous as the disease itself. Here are
-            the most common ones — so you can tell fact from fiction.
+            {heading.subtitle}
           </p>
         </Reveal>
 
         {/* ── Myth cards grid ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
-          {MYTHS.map((myth, i) => (
+          {myths.map((myth, i) => (
             <MythCard key={i} myth={myth} index={i} active={visible} />
           ))}
         </div>

@@ -9,6 +9,7 @@ import { sanitizeForClient } from '@/lib/sanitize'
 import { cld } from '@/lib/cloudinary'
 import type { SiteSettings, ClinicHour } from '@/types/firestore'
 import { unstable_cache } from 'next/cache'
+import { DEFAULT_HOME_CONTENT, mergeHomeContent } from '@/lib/homeContent'
 
 const DEFAULT_HOURS: ClinicHour[] = [
   { day: 'Monday',    open: '09:00', close: '17:00', closed: false },
@@ -64,6 +65,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
   homeSections: {
     hero:            true,
     stats:           true,
+    pediatricJourney: true,
     govSchemes:      true,
     video:           true,
     diseases:        true,
@@ -86,6 +88,8 @@ const DEFAULT_SETTINGS: SiteSettings = {
   razorpayKeyId: '', upiId: '', upiName: '', upiQrUrl: '',
   bankAccountName: '', bankAccountNumber: '', bankIfsc: '',
   bankName: '', bankBranch: '', chequePayableTo: '', donationNote: '',
+  // Editable home-page section copy
+  homeContent: DEFAULT_HOME_CONTENT,
 }
 
 
@@ -111,9 +115,10 @@ async function _fetchSettings(): Promise<SiteSettings> {
     } as SiteSettings
     // Ensure homeSections always has all keys (Firestore may have partial/missing)
     raw2.homeSections = {
-      hero:            raw2.homeSections?.hero            ?? true,
-      stats:           raw2.homeSections?.stats           ?? true,
-      govSchemes:      raw2.homeSections?.govSchemes      ?? true,
+      hero:             raw2.homeSections?.hero             ?? true,
+      stats:            raw2.homeSections?.stats            ?? true,
+      pediatricJourney: raw2.homeSections?.pediatricJourney ?? true,
+      govSchemes:       raw2.homeSections?.govSchemes       ?? true,
       video:           raw2.homeSections?.video           ?? true,
       diseases:        raw2.homeSections?.diseases        ?? true,
       myths:           raw2.homeSections?.myths           ?? true,
@@ -126,6 +131,8 @@ async function _fetchSettings(): Promise<SiteSettings> {
       donate:          raw2.homeSections?.donate          ?? true,
       appointment:     raw2.homeSections?.appointment     ?? true,
     }
+    // Merge editable section copy with defaults so partial docs never break.
+    raw2.homeContent = mergeHomeContent(raw2.homeContent)
     // Pre-transform Cloudinary URLs to correctly-sized variants
     // so next/image never has to download a multi-MB raw file
     return {

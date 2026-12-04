@@ -9,6 +9,41 @@ export interface ClinicHour {
   closed: boolean
 }
 
+// ─── Hero Slider ──────────────────────────────────────────────────────────────
+// One document per slide in the `heroSlides` collection. Managed from the
+// admin dashboard (Hero Slider page); rendered by the homepage FocusSlider.
+export type HeroIconKey =
+  | 'heart-pulse'
+  | 'baby'
+  | 'blocks'
+  | 'graduation-cap'
+  | 'user-round'
+  | 'stethoscope'
+  | 'activity'
+  | 'heart'
+  | 'shield-check'
+  | 'wind'
+
+export interface HeroSlide {
+  id:       string
+  /** Small label above the headline — "Core Focus" or "Age Group" */
+  kicker:   string
+  /** Short name used on the navigation dots */
+  label:    string
+  /** Age range; empty on the core-focus slide */
+  age:      string
+  icon:     HeroIconKey
+  headline: string
+  detail:   string
+  chips:    string[]
+  /** Hex colour driving the slide accent, glow and chips */
+  accent:   string
+  /** Cloudinary image URL (or a /public path for the built-in defaults) */
+  imageUrl: string
+  order:    number
+  active:   boolean
+}
+
 export interface SiteSettings {
   // ── Branding (Tab 1) ──────────────────────────────────────────────────────
   logoUrl:          string   // Cloudinary URL — upbeatheart/branding
@@ -75,6 +110,7 @@ export interface SiteSettings {
   homeSections: {
     hero:            boolean
     stats:           boolean
+    pediatricJourney: boolean
     govSchemes:      boolean
     video:           boolean
     diseases:        boolean
@@ -92,9 +128,88 @@ export interface SiteSettings {
   chequePayableTo:     string
   donationNote:        string
 
+  // ── Editable home-page section copy (Admin → Website) ──────────────────────
+  homeContent: HomeContent
+
   // ── Meta (set by admin on save) ───────────────────────────────────────────
   updatedAt?: any
   updatedBy?: string
+}
+
+// ─── Home Page content (edited from Admin → Website) ─────────────────────────
+
+export interface HomeSectionHeading {
+  eyebrow:        string
+  titlePrefix:    string
+  titleHighlight: string
+  titleSuffix:    string
+  subtitle:       string
+}
+
+export interface HomeStatItem {
+  value:  number
+  suffix: string
+  label:  string
+  desc:   string
+}
+
+export interface HomeSchemeItem {
+  abbr:       string
+  title:      string
+  subtitle:   string
+  blurb:      string
+  coverage:   string
+  eligible:   string
+  highlights: string[]
+}
+
+export interface HomeMythItem {
+  title: string
+  body:  string
+}
+
+export interface HomeCardioTypeItem {
+  subtitle:   string
+  title:      string
+  blurb:      string
+  highlights: string[]
+}
+
+export interface HomeJourneyChapter {
+  title:   string
+  summary: string
+  detail:  string
+}
+
+export interface HomeContent {
+  hero: {
+    eyebrow: string
+    title:   string
+    lead:    string
+    summary: string
+  }
+  stats: {
+    label: string
+    items: HomeStatItem[]
+  }
+  govSchemes: HomeSectionHeading & {
+    items: HomeSchemeItem[]
+  }
+  myths: HomeSectionHeading & {
+    items: HomeMythItem[]
+  }
+  cardiologyTypes: HomeSectionHeading & {
+    items: HomeCardioTypeItem[]
+  }
+  pediatricJourney: HomeSectionHeading & {
+    treatments: string[]
+    chapters:   HomeJourneyChapter[]
+  }
+  appointment: {
+    titlePrefix:    string
+    titleHighlight: string
+    subtitle:       string
+  }
 }
 
 // ─── Appointment ──────────────────────────────────────────────────────────────

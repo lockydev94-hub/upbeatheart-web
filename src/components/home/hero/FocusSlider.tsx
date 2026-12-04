@@ -1,12 +1,13 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
 
 import usePrefersReducedMotion from './usePrefersReducedMotion'
-import { FOCUS_SLIDES, SPECIALITY, SLIDE_DURATION } from './heroData'
+import { DEFAULT_HERO_SLIDES, SPECIALITY, SLIDE_DURATION, toFocusSlides } from './heroData'
+import type { HeroSlide, HomeContent } from '@/types/firestore'
 
 const ECG_PATH =
   'M0 22 H96 l10 0 l7 -14 l8 27 l7 -20 l6 7 H236 l10 0 l7 -14 l8 27 l7 -20 l6 7 H400'
@@ -21,14 +22,27 @@ const ECG_PATH =
  *   - Slide image with enhanced glow on active
  *   - Container hover lift + shadow
  */
-export default function FocusSlider() {
+export default function FocusSlider({ slides, speciality }: { slides?: HeroSlide[]; speciality?: HomeContent['hero'] }) {
   const reduced = usePrefersReducedMotion()
+  const copy = speciality ?? SPECIALITY
+
+  /* Slides are managed in the admin dashboard; fall back to the built-in
+     set when the home page has not been given any (older data / previews). */
+  const focusSlides = useMemo(
+    () => toFocusSlides(slides && slides.length ? slides : DEFAULT_HERO_SLIDES),
+    [slides],
+  )
 
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
 
-  const total = FOCUS_SLIDES.length
-  const slide = FOCUS_SLIDES[active]
+  const total = focusSlides.length
+  const slide = focusSlides[active] ?? focusSlides[0]
+
+  /* Keep the index valid if the configured slide count changes. */
+  useEffect(() => {
+    setActive((i) => (i < total ? i : 0))
+  }, [total])
 
   const go   = useCallback((i: number) => setActive(((i % total) + total) % total), [total])
   const next = useCallback(() => go(active + 1), [active, go])
@@ -132,13 +146,13 @@ export default function FocusSlider() {
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70">
                 <Sparkles size={11} />
-                {SPECIALITY.eyebrow}
+                {copy.eyebrow}
               </span>
               <h2 className="mt-1 text-[21px] sm:text-[25px] font-extrabold tracking-tight leading-tight hero-title-grad">
-                {SPECIALITY.title}
+                {copy.title}
               </h2>
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-text-secondary mt-0.5">
-                {SPECIALITY.lead}
+                {copy.lead}
               </p>
             </div>
 
@@ -170,7 +184,7 @@ export default function FocusSlider() {
             <div className="absolute top-0 inset-x-0 h-8 bg-gradient-to-b from-white/80 to-transparent z-10 pointer-events-none" aria-hidden />
             <div className="absolute bottom-0 inset-x-0 h-10 bg-gradient-to-t from-white/80 to-transparent z-10 pointer-events-none" aria-hidden />
 
-            {FOCUS_SLIDES.map((s, i) => (
+            {focusSlides.map((s, i) => (
               <div
                 key={s.id}
                 className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -265,7 +279,7 @@ export default function FocusSlider() {
               className={`flex ${reduced ? '' : 'transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)]'}`}
               style={{ transform: `translateX(-${active * 100}%)` }}
             >
-              {FOCUS_SLIDES.map((s, i) => {
+              {focusSlides.map((s, i) => {
                 const isActive = i === active
                 const Icon = s.icon
 
@@ -354,7 +368,7 @@ export default function FocusSlider() {
           {/* ══ Dots + progress ══ */}
           <div className="mt-3 flex items-center gap-3">
             <div className="flex items-center gap-1.5" role="tablist" aria-label="Focus areas">
-              {FOCUS_SLIDES.map((s, i) => (
+              {focusSlides.map((s, i) => (
                 <button
                   key={s.id}
                   type="button"
@@ -396,7 +410,7 @@ export default function FocusSlider() {
           {/* ══ Closing line ══ */}
           <div className="mt-3 flex items-center justify-between gap-3">
             <p className="text-[11px] text-text-secondary font-medium leading-snug">
-              {SPECIALITY.summary}
+              {copy.summary}
             </p>
             <Link
               href="/diseases"
