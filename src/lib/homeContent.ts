@@ -143,7 +143,7 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
     titlePrefix:    'From the first scan to a',
     titleHighlight: 'full childhood.',
     titleSuffix:    '',
-    subtitle:       '{doctor} treats children born with holes, narrow valves and complex congenital heart disease. This is the treatment path, shown in 70 seconds of 3D.',
+    subtitle:       '{doctor} treats children born with holes, narrow valves and complex congenital heart disease. This is the treatment path, shown in 42 seconds of 3D.',
     treatments: [
       'Device closure — ASD / VSD / PDA',
       'Balloon valvuloplasty',

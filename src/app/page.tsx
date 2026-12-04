@@ -84,7 +84,7 @@ export default async function HomePage() {
         {/* 2. Stats strip */}
         {s.stats           && <StatsStrip content={hc.stats} />}
 
-        {/* 2a. Paediatric & congenital cardiology — 70s 3D treatment film */}
+        {/* 2a. Paediatric & congenital cardiology — 42s 3D treatment film */}
         {s.pediatricJourney && (
           <PediatricJourneySection doctorName={settings.doctorName} content={hc.pediatricJourney} />
         )}

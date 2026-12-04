@@ -3,7 +3,7 @@
 /**
  * PediatricJourneySection — "From first scan to a full childhood"
  *
- * A 70-second, chaptered 3D case film placed directly below the trust strip.
+ * A 42-second, chaptered 3D case film placed directly below the trust strip.
  * It answers one question a parent actually asks: "what will happen to my
  * child's heart?" — showing the path from screening and echo, through a
  * catheter lab device closure, to follow-up.
@@ -12,8 +12,9 @@
  *  - Starts automatically the first time 25% of the section is on screen.
  *  - Pauses when the section leaves the viewport (and when the tab is hidden),
  *    resumes when the visitor comes back — unless they paused it themselves.
- *  - Plays through six chapters (12s, 12s, 12s, 12s, 10s, 12s = 70s) driven by
- *    a requestAnimationFrame clock, with scrubbable progress and chapter seek.
+ *  - Plays through six 7-second chapters (42s total) driven by a
+ *    requestAnimationFrame clock, with scrubbable progress and chapter seek.
+ *  - Loops continuously while the section stays in view.
  *  - Honours prefers-reduced-motion: freezes on the procedure frame and skips
  *    autoplay entirely.
  *
@@ -47,9 +48,9 @@ import type { HomeContent } from '@/types/firestore'
 
 /* ── Timeline ─────────────────────────────────────────────────────────── */
 
-const TOTAL_MS = 70_000
+const TOTAL_MS = 42_000
 const TOTAL_SECONDS = TOTAL_MS / 1000
-const FREEZE_FRAME_MS = 37_000 // representative frame for reduced motion
+const FREEZE_FRAME_MS = 24_500 // representative frame for reduced motion
 const AUTO_START_RATIO = 0.25
 
 interface Chapter {
@@ -66,7 +67,7 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'screening',
     start: 0,
-    duration: 12,
+    duration: 7,
     title: 'A murmur, a question',
     summary: 'Screening and a careful exam pick up the first clue — a murmur or a low oxygen reading.',
     detail:
@@ -75,8 +76,8 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'echo',
-    start: 12,
-    duration: 12,
+    start: 7,
+    duration: 7,
     title: 'Seeing the defect in 3D',
     summary: 'Paediatric echo maps the hole — its size, position and shunt — before any decision is made.',
     detail:
@@ -85,8 +86,8 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'planning',
-    start: 24,
-    duration: 12,
+    start: 14,
+    duration: 7,
     title: 'Planning the route',
     summary: 'In the cath lab, a fine catheter measures pressures and confirms a device can close the hole.',
     detail:
@@ -95,8 +96,8 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'closure',
-    start: 36,
-    duration: 12,
+    start: 21,
+    duration: 7,
     title: 'Closing the hole',
     summary: 'A collapsible occluder unfolds on both sides of the defect and seals it from within.',
     detail:
@@ -105,8 +106,8 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'confirm',
-    start: 48,
-    duration: 10,
+    start: 28,
+    duration: 7,
     title: 'Confirming the repair',
     summary: 'Repeat imaging shows no leftover shunt. Oxygen saturation climbs and the heart works less.',
     detail:
@@ -115,8 +116,8 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'followup',
-    start: 58,
-    duration: 12,
+    start: 35,
+    duration: 7,
     title: 'Growing up strong',
     summary: 'Most children go home the next day and return to school, play and regular follow-up.',
     detail:
@@ -428,13 +429,11 @@ export default function PediatricJourneySection({
   const sectionRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const elapsedRef = useRef(0)
-  const finishedRef = useRef(false)
   const userPausedRef = useRef(false)
   const startedRef = useRef(false)
 
   const [elapsed, setElapsed] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [finished, setFinished] = useState(false)
   const [started, setStarted] = useState(false)
   const reduced = usePrefersReducedMotion()
 
@@ -479,19 +478,12 @@ export default function PediatricJourneySection({
     const tick = (now: number) => {
       const dt = Math.min(now - last, 120)
       last = now
-      const next = Math.min(elapsedRef.current + dt, TOTAL_MS)
-      elapsedRef.current = next
+      const wrapped = elapsedRef.current + dt >= TOTAL_MS
+      elapsedRef.current = wrapped ? (elapsedRef.current + dt) % TOTAL_MS : elapsedRef.current + dt
 
-      if (now - lastPaint > 70) {
-        setElapsed(next)
+      if (wrapped || now - lastPaint > 70) {
+        setElapsed(elapsedRef.current)
         lastPaint = now
-      }
-      if (next >= TOTAL_MS) {
-        setElapsed(TOTAL_MS)
-        finishedRef.current = true
-        setFinished(true)
-        setPlaying(false)
-        return
       }
       raf = requestAnimationFrame(tick)
     }
@@ -503,17 +495,22 @@ export default function PediatricJourneySection({
     const ms = Math.round(clamp(sec, 0, TOTAL_SECONDS) * 1000)
     elapsedRef.current = ms
     setElapsed(ms)
-    finishedRef.current = ms >= TOTAL_MS
-    setFinished(ms >= TOTAL_MS)
   }, [])
 
   const play = useCallback(() => {
-    if (finishedRef.current || elapsedRef.current >= TOTAL_MS) {
+    if (elapsedRef.current >= TOTAL_MS) {
       elapsedRef.current = 0
       setElapsed(0)
-      finishedRef.current = false
-      setFinished(false)
     }
+    startedRef.current = true
+    setStarted(true)
+    userPausedRef.current = false
+    setPlaying(true)
+  }, [])
+
+  const restart = useCallback(() => {
+    elapsedRef.current = 0
+    setElapsed(0)
     startedRef.current = true
     setStarted(true)
     userPausedRef.current = false
@@ -543,10 +540,10 @@ export default function PediatricJourneySection({
           if (!startedRef.current) {
             startedRef.current = true
             setStarted(true)
-            if (!finishedRef.current) setPlaying(true)
+            setPlaying(true)
             return
           }
-          if (!userPausedRef.current && !finishedRef.current) setPlaying(true)
+          if (!userPausedRef.current) setPlaying(true)
         } else if (!entry.isIntersecting) {
           setPlaying(false)
         }
@@ -595,7 +592,7 @@ export default function PediatricJourneySection({
   const copy = useMemo(() => {
     const subtitleTemplate =
       content?.subtitle?.trim() ||
-      "{doctor} treats children born with holes, narrow valves and complex congenital heart disease. This is the treatment path, shown in 70 seconds of 3D."
+      "{doctor} treats children born with holes, narrow valves and complex congenital heart disease. This is the treatment path, shown in 42 seconds of 3D."
     return {
       eyebrow:        content?.eyebrow?.trim()        || 'Paediatric & congenital cardiology · 3D case film',
       titlePrefix:    content?.titlePrefix?.trim()    || 'From the first scan to a',
@@ -651,7 +648,7 @@ export default function PediatricJourneySection({
                 <Clock3 size={16} />
               </span>
               <div>
-                <p className="text-base font-extrabold leading-none tabular-nums">01:10</p>
+                <p className="text-base font-extrabold leading-none tabular-nums">{fmt(TOTAL_SECONDS)}</p>
                 <p className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.18em] text-white/40">3D case film</p>
               </div>
             </div>
@@ -699,7 +696,7 @@ export default function PediatricJourneySection({
                 <div className="flex items-center gap-2">
                   <span className="pj-live-dot" />
                   <span className="text-[9.5px] font-extrabold uppercase tracking-[0.18em] text-white/75">
-                    {playing ? '3D playing' : finished ? 'Film complete' : '3D paused'}
+                    {playing ? '3D playing' : '3D paused'}
                   </span>
                   <span className="hidden text-[9.5px] uppercase tracking-[0.16em] text-white/35 sm:inline">
                     · Case 04 · Paediatric
@@ -791,21 +788,6 @@ export default function PediatricJourneySection({
                 </div>
               )}
 
-              {finished && !playing && (
-                <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#040b16]/72 backdrop-blur-[2px]">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#7BE7A4]">Journey complete</p>
-                  <p className="max-w-xs px-4 text-center text-sm text-white/70">
-                    A repaired heart, a growing child — and follow-up that continues.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={play}
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-extrabold text-[#071426] transition hover:-translate-y-0.5 hover:bg-[#EAF7FF]"
-                  >
-                    <RotateCcw size={14} /> Replay the film
-                  </button>
-                </div>
-              )}
             </div>
 
             {/* controls */}
@@ -835,11 +817,11 @@ export default function PediatricJourneySection({
                 style={{ '--fill': `${progress * 100}%` } as CSSProperties}
               />
 
-              <span className="hidden w-9 shrink-0 text-right text-[10px] tabular-nums text-white/35 sm:block">01:10</span>
+              <span className="hidden w-9 shrink-0 text-right text-[10px] tabular-nums text-white/35 sm:block">{fmt(TOTAL_SECONDS)}</span>
 
               <button
                 type="button"
-                onClick={play}
+                onClick={restart}
                 disabled={reduced}
                 aria-label="Replay from the start"
                 className="pj-icon-btn disabled:cursor-not-allowed disabled:opacity-40"
@@ -854,7 +836,7 @@ export default function PediatricJourneySection({
             <div className="flex items-center justify-between gap-2">
               <p className="text-[9.5px] font-extrabold uppercase tracking-[0.2em] text-[#7FE7FF]">Inside the treatment</p>
               <span className="text-[10px] tabular-nums text-white/40">
-                {fmt(seconds)} / 01:10
+                {fmt(seconds)} / {fmt(TOTAL_SECONDS)}
               </span>
             </div>
             <h3 className="mt-1.5 hidden text-base font-extrabold leading-tight lg:block">The journey, chapter by chapter</h3>
