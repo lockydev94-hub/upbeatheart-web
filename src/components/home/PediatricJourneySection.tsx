@@ -610,7 +610,7 @@ export default function PediatricJourneySection({
       ref={sectionRef}
       id="pediatric-journey"
       aria-labelledby="pediatric-journey-title"
-      className="pj-section relative scroll-mt-24 overflow-hidden bg-[#050d1a] py-14 text-white md:scroll-mt-28 md:py-20"
+      className="pj-section relative scroll-mt-24 overflow-hidden bg-[#050d1a] py-10 text-white md:scroll-mt-28 md:py-12"
     >
       {/* section ambience */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
@@ -621,9 +621,9 @@ export default function PediatricJourneySection({
 
       <div className="container-max relative z-10 px-4 md:px-8">
         {/* header */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#18B8E6]/25 bg-[#18B8E6]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8FEDFF]">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#18B8E6]/25 bg-[#18B8E6]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8FEDFF]">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#18B8E6] opacity-70" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#18B8E6]" />
@@ -633,7 +633,7 @@ export default function PediatricJourneySection({
 
             <h2
               id="pediatric-journey-title"
-              className="text-3xl font-extrabold leading-[1.08] tracking-tight md:text-4xl lg:text-[2.7rem]"
+              className="text-2xl font-extrabold leading-[1.08] tracking-tight md:text-3xl lg:text-[2.35rem]"
             >
               {copy.titlePrefix}{' '}
               <span className="bg-gradient-to-r from-[#8FF3FF] via-[#8FBEFF] to-[#8CF0B8] bg-clip-text text-transparent">
@@ -642,16 +642,16 @@ export default function PediatricJourneySection({
               {copy.titleSuffix}
             </h2>
 
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/60 md:text-[15px]">{copy.subtitle}</p>
+            <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-white/60 md:text-sm">{copy.subtitle}</p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3">
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#18B8E6]/10 text-[#8FF3FF]">
-                <Clock3 size={17} />
+          <div className="hidden shrink-0 items-center gap-3 sm:flex">
+            <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-[#18B8E6]/35 hover:bg-white/[0.06]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#18B8E6]/10 text-[#8FF3FF]">
+                <Clock3 size={16} />
               </span>
               <div>
-                <p className="text-lg font-extrabold leading-none tabular-nums">01:10</p>
+                <p className="text-base font-extrabold leading-none tabular-nums">01:10</p>
                 <p className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.18em] text-white/40">3D case film</p>
               </div>
             </div>
@@ -662,21 +662,21 @@ export default function PediatricJourneySection({
         </div>
 
         {/* what this care covers */}
-        <ul className="mt-6 flex flex-wrap gap-2">
+        <ul className="pj-chip-row mt-4 flex gap-2 overflow-x-auto pb-1 md:mt-5">
           {treatmentChips.map(({ icon: Icon, label }) => (
             <li
               key={label}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-white/70"
+              className="pj-chip inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10.5px] font-medium text-white/70"
             >
-              <Icon size={12.5} className="shrink-0 text-[#7FE7FF]" />
+              <Icon size={12} className="shrink-0 text-[#7FE7FF]" />
               {label}
             </li>
           ))}
         </ul>
 
         {/* stage + narrative */}
-        <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#071426] shadow-[0_35px_90px_-25px_rgba(0,0,0,0.85)] lg:col-span-7 xl:col-span-8">
+        <div className="mt-5 grid grid-cols-1 items-start gap-4 md:mt-6 lg:grid-cols-12">
+          <div className="pj-stage-card overflow-hidden rounded-3xl border border-white/10 bg-[#071426] shadow-[0_35px_90px_-25px_rgba(0,0,0,0.85)] lg:col-span-7">
             <div
               ref={stageRef}
               className={`pj-stage ${reduced ? 'pj-reduced' : ''}`}
@@ -850,16 +850,45 @@ export default function PediatricJourneySection({
           </div>
 
           {/* chapter narrative */}
-          <aside className="flex flex-col rounded-3xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm sm:p-5 lg:col-span-5 xl:col-span-4">
+          <aside className="flex flex-col rounded-3xl border border-white/10 bg-white/[0.03] p-3.5 backdrop-blur-sm sm:p-4 lg:col-span-5">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[9.5px] font-extrabold uppercase tracking-[0.2em] text-[#7FE7FF]">Inside the treatment</p>
               <span className="text-[10px] tabular-nums text-white/40">
                 {fmt(seconds)} / 01:10
               </span>
             </div>
-            <h3 className="mt-2 text-lg font-extrabold leading-tight">The journey, chapter by chapter</h3>
+            <h3 className="mt-1.5 hidden text-base font-extrabold leading-tight lg:block">The journey, chapter by chapter</h3>
 
-            <ol className="mt-4 flex-1 space-y-1">
+            {/* compact chapter selector on smaller screens */}
+            <div className="mt-3 lg:hidden">
+              <div className="pj-chapter-strip">
+                {chapters.map((c, i) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => seek(c.start + 0.05)}
+                    aria-label={`Chapter ${i + 1}: ${c.title}`}
+                    aria-current={i === activeIndex ? 'step' : undefined}
+                    className={`pj-chapter-pill ${i === activeIndex ? 'is-active' : ''}`}
+                  >
+                    {String(i + 1).padStart(2, '0')}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <p className="truncate text-[12px] font-bold text-white/90">{chapter.title}</p>
+                <span className="shrink-0 text-[9px] tabular-nums text-white/35">{fmt(chapter.start)}</span>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] uppercase tracking-[0.1em] text-white/35">
+                <span>SpO₂ {vitals.spo2}%</span>
+                <span className="h-0.5 w-0.5 rounded-full bg-white/25" />
+                <span>HR {vitals.hr} bpm</span>
+                <span className="h-0.5 w-0.5 rounded-full bg-white/25" />
+                <span>Defect {vitals.defect}</span>
+              </div>
+            </div>
+
+            <ol className="mt-3 hidden flex-1 space-y-1 lg:block">
               {chapters.map((c, i) => {
                 const Icon = CHAPTER_ICONS[i]
                 const isActive = i === activeIndex
@@ -869,12 +898,12 @@ export default function PediatricJourneySection({
                       type="button"
                       onClick={() => seek(c.start + 0.05)}
                       aria-current={isActive ? 'step' : undefined}
-                      className={`group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors ${
+                      className={`pj-chapter-btn group flex w-full items-center gap-2.5 rounded-xl px-2 py-1 text-left transition-colors ${
                         isActive ? 'bg-white/[0.07]' : 'hover:bg-white/[0.04]'
                       }`}
                     >
                       <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                        className={`pj-chapter-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-all duration-300 ${
                           isActive
                             ? 'border-[#18B8E6]/45 bg-[#18B8E6]/15 text-[#9DF4FF]'
                             : 'border-white/10 bg-white/[0.03] text-white/45 group-hover:text-white/70'
@@ -909,25 +938,17 @@ export default function PediatricJourneySection({
               })}
             </ol>
 
-            <div className="mt-4 rounded-2xl border border-white/10 bg-[#06101f]/80 p-3.5">
+            <div className="pj-detail-card mt-3 rounded-2xl border border-white/10 bg-[#06101f]/80 p-3">
               <div className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#7FE7FF]">
                 <ActiveIcon size={11} />
                 {reduced ? 'Static preview' : playing ? 'Now playing' : 'Paused at'}
               </div>
-              <p className="mt-1.5 text-[13px] font-bold leading-snug text-white/90">{chapter.title}</p>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-white/50">{chapter.detail}</p>
-              <div className="mt-3 flex items-center gap-3 border-t border-white/10 pt-2.5 text-[9.5px] uppercase tracking-[0.12em] text-white/35">
-                <span>SpO₂ {vitals.spo2}%</span>
-                <span className="h-1 w-1 rounded-full bg-white/20" />
-                <span>HR {vitals.hr} bpm</span>
-                <span className="h-1 w-1 rounded-full bg-white/20" />
-                <span>Defect {vitals.defect}</span>
-              </div>
+              <p className="mt-1.5 line-clamp-3 text-[11.5px] leading-relaxed text-white/55">{chapter.detail}</p>
             </div>
 
             <Link
               href="/treatments"
-              className="mt-3 inline-flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[11.5px] font-bold text-white/75 transition hover:border-[#18B8E6]/40 hover:text-white"
+              className="mt-2.5 inline-flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[11.5px] font-bold text-white/75 transition duration-300 hover:-translate-y-0.5 hover:border-[#18B8E6]/40 hover:bg-[#18B8E6]/10 hover:text-white"
             >
               Explore paediatric heart treatments
               <ArrowRight size={14} className="text-[#7FE7FF]" />
@@ -935,7 +956,7 @@ export default function PediatricJourneySection({
           </aside>
         </div>
 
-        <p className="mx-auto mt-5 max-w-3xl text-center text-[10.5px] leading-relaxed text-white/30">
+        <p className="mx-auto mt-3 max-w-3xl text-center text-[10px] leading-relaxed text-white/30">
           Illustrative 3D visualisation for patient education — not a real patient record or a substitute for
           individual medical advice. Every child&rsquo;s anatomy, defect and treatment plan is different.
         </p>

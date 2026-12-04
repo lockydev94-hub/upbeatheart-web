@@ -849,7 +849,7 @@
 /* ── Stage ─────────────────────────────────────────────────────────── */
 .pj-stage {
   position: relative;
-  aspect-ratio: 16 / 11;
+  aspect-ratio: 16 / 8.5;
   overflow: hidden;
   perspective: 1400px;
   background: radial-gradient(ellipse 70% 62% at 50% 46%, #0c2743 0%, #071426 58%, #040b16 100%);
@@ -857,7 +857,35 @@
 }
 
 @media (max-width: 640px) {
-  .pj-stage { aspect-ratio: 1 / 1.06; }
+  .pj-stage { aspect-ratio: 4 / 3; }
+}
+
+/* hover sheen + card glow */
+.pj-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(143, 243, 255, 0.09) 48%, transparent 58%);
+  transform: translateX(-130%);
+}
+
+.pj-stage:hover::before {
+  animation: pjStageSheen 1.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes pjStageSheen {
+  from { transform: translateX(-130%); }
+  to   { transform: translateX(130%); }
+}
+
+.pj-stage-card {
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.pj-stage-card:hover {
+  border-color: rgba(24, 184, 230, 0.28);
+  box-shadow: 0 35px 90px -25px rgba(0, 0, 0, 0.85), 0 0 45px -12px rgba(24, 184, 230, 0.25);
 }
 
 .pj-stage-grid {
@@ -910,10 +938,14 @@
 
 .pj-heart-stack {
   position: relative;
-  height: 86%;
+  height: 92%;
   aspect-ratio: 600 / 700;
   transform-style: preserve-3d;
   animation: pjHeartFloat 9s ease-in-out infinite;
+}
+
+@media (max-width: 640px) {
+  .pj-heart-stack { height: 88%; }
 }
 
 .pj-heart-main,
@@ -959,7 +991,10 @@
   border: 1px solid rgba(24, 184, 230, 0.2);
   transform-style: preserve-3d;
   pointer-events: none;
+  transition: border-color 0.45s ease;
 }
+
+.pj-stage:hover .pj-ring { border-color: rgba(24, 184, 230, 0.36); }
 .pj-ring-a {
   animation: pjOrbitA 28s linear infinite;
   box-shadow: inset 0 0 60px rgba(24, 184, 230, 0.07);
@@ -1101,6 +1136,13 @@
   background: rgba(4, 11, 22, 0.55);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+}
+
+.pj-stage:hover .pj-vitals > div {
+  border-color: rgba(24, 184, 230, 0.28);
+  background: rgba(4, 16, 28, 0.72);
+  transform: translateY(-1px);
 }
 .pj-vital-label {
   font-size: 8px;
@@ -1130,17 +1172,8 @@
 }
 
 @media (max-width: 640px) {
-  .pj-vitals {
-    top: 40px;
-    left: 8px;
-    right: 8px;
-    width: auto;
-    flex-direction: row;
-    gap: 4px;
-  }
-  .pj-vitals > div { flex: 1; min-width: 0; padding: 4px 6px 5px; }
-  .pj-vital-value { font-size: 13px; }
-  .pj-vital-value--text { font-size: 11px; }
+  /* Keep the shorter stage uncluttered; the panel below carries these values. */
+  .pj-vitals { display: none; }
 }
 
 /* scene callouts */
@@ -1303,6 +1336,118 @@
 .pj-range:focus-visible { outline: 2px solid #8ff3ff; outline-offset: 4px; }
 .pj-range:disabled { opacity: 0.5; cursor: default; }
 
+/* ── Hover interactions ────────────────────────────────────────────── */
+
+/* treatment chips — one swipeable row on small screens */
+.pj-chip-row {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
+.pj-chip-row::-webkit-scrollbar { display: none; }
+
+@media (max-width: 767px) {
+  .pj-chip-row {
+    padding-right: 34px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+  }
+}
+
+.pj-chip {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease,
+    box-shadow 0.25s ease, color 0.25s ease;
+}
+.pj-chip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.16) 50%, transparent 70%);
+  transform: translateX(-125%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+.pj-chip:hover {
+  transform: translateY(-2px);
+  border-color: rgba(24, 184, 230, 0.5);
+  background: rgba(24, 184, 230, 0.1);
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(24, 184, 230, 0.16);
+}
+.pj-chip:hover::after { transform: translateX(125%); }
+.pj-chip svg { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.7, 1); }
+.pj-chip:hover svg { transform: rotate(-10deg) scale(1.18); }
+
+/* chapter list */
+.pj-chapter-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s ease, background 0.22s ease;
+}
+.pj-chapter-btn:hover { transform: translateX(2px); }
+.pj-chapter-btn::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #18b8e6, #7be7a4);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.pj-chapter-btn:hover::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+.pj-chapter-btn:hover .pj-chapter-icon {
+  transform: rotate(-7deg) scale(1.08);
+  border-color: rgba(24, 184, 230, 0.4);
+  color: #9df4ff;
+}
+
+/* compact mobile chapter selector */
+.pj-chapter-strip {
+  display: flex;
+  gap: 5px;
+}
+.pj-chapter-pill {
+  flex: 1;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.pj-chapter-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(24, 184, 230, 0.35);
+  background: rgba(24, 184, 230, 0.08);
+  color: #ffffff;
+}
+.pj-chapter-pill.is-active {
+  border-color: rgba(24, 184, 230, 0.5);
+  background: rgba(24, 184, 230, 0.15);
+  color: #9df4ff;
+  box-shadow: inset 0 0 0 1px rgba(24, 184, 230, 0.1), 0 4px 12px rgba(24, 184, 230, 0.12);
+}
+
+.pj-detail-card {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.pj-detail-card:hover {
+  border-color: rgba(24, 184, 230, 0.25);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+}
+
 /* ── Motion preferences ────────────────────────────────────────────── */
 .pj-reduced .pj-heart-stack,
 .pj-reduced .pj-particles span,
@@ -1328,4 +1473,9 @@
   .pj-live-dot {
     animation: none !important;
   }
+  .pj-stage::before { display: none !important; }
+  .pj-chip:hover,
+  .pj-chapter-pill:hover,
+  .pj-stage:hover .pj-vitals > div { transform: none !important; }
+  .pj-stage:hover::before { animation: none !important; }
 }
